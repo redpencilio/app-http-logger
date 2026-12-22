@@ -7,7 +7,7 @@ x-logging:
 
 services:
   logstash:
-    image: redpencil/http-logger-logstash:1.1.0
+    image: redpencil/http-logger-logstash:1.1.1
     environment:
       SECRET_KEY: "my-secret-key"
     volumes:
@@ -15,7 +15,7 @@ services:
       - ./config/logstash-http/output-to-es.conf:/pipeline/output.conf:ro
     logging: *default-logging
   stats-logstash:
-    image: redpencil/http-logger-logstash:1.1.0
+    image: redpencil/http-logger-logstash:1.1.1
     environment:
       SECRET_KEY: "my-secret-key"
     volumes:
