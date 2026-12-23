@@ -12,8 +12,6 @@ services:
     userns_mode: "host"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      MONITOR_SYNC_INTERVAL: 10000
     logging: *default-logging
   monitor-cleanup:
     image: redpencil/cleanup-removed-containers:0.1.0
@@ -27,7 +25,6 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      CAPTURE_DOCKER_SOCKET: "/var/run/docker.sock"
       CAPTURE_CONTAINER_FILTER: '?uri docker:label/docker:key "logging".'
       CAPTURE_SYNC_INTERVAL: 60000
       MONITOR_IMAGE: "redpencil/http-logger-packetbeat:1.8.0"
@@ -62,7 +59,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     logging: *default-logging
   http-logstash:
-    image: redpencil/http-logger-logstash:1.1.0
+    image: redpencil/http-logger-logstash:1.1.1
     volumes:
       - ./config/logstash-http/input-from-beats.conf:/pipeline/input.conf:ro
     environment:
@@ -74,21 +71,18 @@ services:
           - logstash  # launched packetbeat monitor containers connect to logstash:5044 on logstash-network
     logging: *default-logging
   docker-logstash:
-    image: redpencil/http-logger-logstash:1.1.0
+    image: redpencil/http-logger-logstash:1.1.1
     volumes:
       - ./config/logstash-docker/input-from-beats.conf:/pipeline/input.conf:ro
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
     logging: *default-logging
   stats-logstash:
-    image: redpencil/http-logger-logstash:1.1.0
+    image: redpencil/http-logger-logstash:1.1.1
     volumes:
-      - ./config/logstash-stats/input-from-http.conf:/pipeline/input.conf:ro"
+      - ./config/logstash-stats/input-from-http.conf:/pipeline/input.conf:ro
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
-    networks:
-      - default
-      - logstash-network
     logging: *default-logging
   triplestore:
     image: redpencil/virtuoso:1.4.0
@@ -104,15 +98,13 @@ services:
     volumes:
       - ./config/authorization:/config
       - ./data/authorization:/data
-    environment:
-      MU_SPARQL_ENDPOINT: "http://triplestore:8890/sparql"
-      DATABASE_COMPATIBILITY: "Virtuoso"
     logging: *default-logging
-  delta:
+  delta-notifier:
     image: semtech/mu-delta-notifier:0.3.1
     volumes:
       - ./config/delta:/config:ro
+    logging: *default-logging
 networks:
   logstash-network:
-    name: "logstash-network" # Explicitly set the name to prevent scoping w/ the compose project name
+    name: "logstash-network"
     driver: "bridge"
