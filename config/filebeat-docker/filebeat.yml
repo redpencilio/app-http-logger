@@ -11,6 +11,12 @@ filebeat.autodiscover:
               close.on_state_change.removed: false
               parsers:
                 - container: ~
+                - multiline:
+                    type: pattern
+                    pattern: '^[[:space:]]'
+                    negate: false
+                    match: after
+                    timeout: 500ms
               paths:
                 - /logs/${data.docker.container.id}/*.log
 
