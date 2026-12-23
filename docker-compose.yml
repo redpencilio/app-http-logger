@@ -12,8 +12,6 @@ services:
     userns_mode: "host"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      MONITOR_SYNC_INTERVAL: 10000
     logging: *default-logging
   monitor-cleanup:
     image: redpencil/cleanup-removed-containers:0.1.0
@@ -27,7 +25,6 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      CAPTURE_DOCKER_SOCKET: "/var/run/docker.sock"
       CAPTURE_CONTAINER_FILTER: '?uri docker:label/docker:key "logging".'
       CAPTURE_SYNC_INTERVAL: 60000
       MONITOR_IMAGE: "redpencil/http-logger-packetbeat:1.8.0"
@@ -82,9 +79,6 @@ services:
     volumes:
       - ./config/authorization:/config
       - ./data/authorization:/data
-    environment:
-      MU_SPARQL_ENDPOINT: "http://triplestore:8890/sparql"
-      DATABASE_COMPATIBILITY: "Virtuoso"
     logging: *default-logging
   delta:
     image: semtech/mu-delta-notifier:0.3.1
@@ -93,5 +87,5 @@ services:
     logging: *default-logging
 networks:
   logstash-network:
-    name: "logstash-network" # Explicitly set the name to prevent scoping w/ the compose project name
+    name: "logstash-network"
     driver: "bridge"
