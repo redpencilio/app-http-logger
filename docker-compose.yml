@@ -44,49 +44,48 @@ services:
     userns_mode: "host"
     links:
       - stats-logstash:logstash
-      - database:database
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     logging: *default-logging
-  http-logs-logstash:
+  http-logstash:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
-      - ./config/http-logs-logstash/input-from-beats.conf:/pipeline/input.conf:ro
+      - ./config/logstash-http/input-from-beats.conf:/pipeline/input.conf:ro
     networks:
       default:
       logstash-network:
         aliases:
-          - logstash  # packetbeat connects to logstash:5044, hardcoded in capture service
+          - logstash  # launched packetbeat monitor containers connect to logstash:5044 on logstash-network
     logging: *default-logging
     environment:
-      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"     
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
   stats-logstash:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
-      - ./config/stats-logstash/input-from-http.conf:/pipeline/input.conf:ro"
+      - ./config/logstash-stats/input-from-http.conf:/pipeline/input.conf:ro"
     networks:
       - default
       - logstash-network
     logging: *default-logging
     environment:
-      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"     
-  docker-logs-logstash:
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
+  docker-logstash:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
-      - ./config/docker-logs-logstash/input-from-beats.conf:/pipeline/input.conf:ro
+      - ./config/logstash-docker/input-from-beats.conf:/pipeline/input.conf:ro
     logging: *default-logging
-  docker-logs-filebeat:
+  docker-filebeat:
     image: docker.elastic.co/beats/filebeat-oss:9.5.4
     user: "root"
     volumes:
-      - ./config/docker-logs-filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./config/filebeat-docker/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
     command:
       - -e
       - --strict.perms=false
     depends_on:
-      - docker-logs-logstash
+      - docker-logstash
     logging: *default-logging
   triplestore:
     image: redpencil/virtuoso:1.4.0

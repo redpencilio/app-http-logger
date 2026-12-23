@@ -1,13 +1,13 @@
 services:
-  http-logs-logstash:
+  http-logstash:
     volumes:
-      - ./config/http-logs-logstash/output-to-es.conf:/pipeline/output-to-es.conf:ro
+      - ./config/logstash-http/output-to-es.conf:/pipeline/output-to-es.conf:ro
     environment:
       LS_JAVA_OPTS: "-Xms512m -Xmx512m"
     restart: "always"
   stats-logstash:
     volumes:
-      - ./config/stats-logstash/output-to-es.conf:/pipeline/output-to-es.conf:ro
-  docker-logs-logstash:
+      - ./config/logstash-stats/output-to-es.conf:/pipeline/output-to-es.conf:ro
+  docker-logstash:
     volumes:
-      - ./config/docker-logs-logstash/output-to-es.conf:/pipeline/output-to-es.conf:ro
+      - ./config/logstash-docker/output-to-es.conf:/pipeline/output-to-es.conf:ro
