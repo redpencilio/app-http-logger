@@ -41,6 +41,7 @@ services:
   docker-filebeat:
     image: docker.elastic.co/beats/filebeat-oss:9.5.4
     user: "root"
+    userns_mode: "host"
     volumes:
       - ./config/filebeat-docker/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock
