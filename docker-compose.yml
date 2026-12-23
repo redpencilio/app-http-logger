@@ -38,6 +38,19 @@ services:
     depends_on: # Ensures this service is stopped before the db stops, because we need the db to clean up.
       - database
     logging: *default-logging
+  docker-filebeat:
+    image: docker.elastic.co/beats/filebeat-oss:9.5.4
+    user: "root"
+    volumes:
+      - ./config/filebeat-docker/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/containers:/logs:ro
+    command:
+      - -e  # log to stderr/console instead of a log file
+      - --strict.perms=false
+    depends_on:
+      - docker-logstash
+    logging: *default-logging
   stats:
     image: redpencil/docker-stats-service:0.0.3
     privileged: true
@@ -59,6 +72,11 @@ services:
     logging: *default-logging
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
+  docker-logstash:
+    image: redpencil/http-logger-logstash:1.1.0
+    volumes:
+      - ./config/logstash-docker/input-from-beats.conf:/pipeline/input.conf:ro
+    logging: *default-logging
   stats-logstash:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
@@ -69,24 +87,6 @@ services:
     logging: *default-logging
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
-  docker-logstash:
-    image: redpencil/http-logger-logstash:1.1.0
-    volumes:
-      - ./config/logstash-docker/input-from-beats.conf:/pipeline/input.conf:ro
-    logging: *default-logging
-  docker-filebeat:
-    image: docker.elastic.co/beats/filebeat-oss:9.5.4
-    user: "root"
-    volumes:
-      - ./config/filebeat-docker/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /var/lib/docker/containers:/logs:ro
-    command:
-      - -e  # log to stderr/console instead of a log file
-      - --strict.perms=false
-    depends_on:
-      - docker-logstash
-    logging: *default-logging
   triplestore:
     image: redpencil/virtuoso:1.4.0
     environment:
