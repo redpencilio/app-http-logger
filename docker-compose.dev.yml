@@ -1,3 +1,8 @@
 include:
   - docker-compose.live.yml
   - docker-compose.visualize.yml
+
+services:
+  docker-filebeat:
+    volumes:
+      - /var/lib/docker/1000.1000/containers:/logs:ro

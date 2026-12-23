@@ -220,9 +220,13 @@ But note that this makes the data in these directories **readable to anybody wit
 ### Certain fields cannot be selected for aggregation or filtering
 Kibana determines which fields are available in an index when it first creates that index. If documents featuring new fields are added, those will not be available for aggregation or filtering. To fix this, go to Settings -> Index Patterns -> select your index -> click on the "refresh" button. This should add any new fields to the index.
 
+### Docker container logs when using user namespaces
+
+When using user namespaces, the Docker container log directory may be under a remapped path (e.g. `/var/lib/docker/1000.1000/containers`), so the `docker-filebeat` `/var/lib/docker/containers:/logs:ro` volume may need to be updated.
+
 ### Docker's rootless mode
 
-Although not explicitly supported, app-http-logger can work on rootless docker with the following changes. app-http-logger communicates with the host's docker daemon through the `/var/run/docker.sock` volume which is mapped to the host's `/var/run/docker.sock` file by default. However, if you use docker's [rootless mode](https://docs.docker.com/engine/security/rootless/) this file doesn't exist and it lives at [`$XDG_RUNTIME_DIR/docker.sock` by default](https://docs.docker.com/engine/security/rootless/#daemon) instead. Update the volumes in the docker-compose.yml file to ensure communication with the docker daemon works as expected: 
+Although not explicitly supported, app-http-logger can work on rootless docker with the following changes. app-http-logger communicates with the host's docker daemon through the `/var/run/docker.sock` volume which is mapped to the host's `/var/run/docker.sock` file by default. However, if you use docker's [rootless mode](https://docs.docker.com/engine/security/rootless/) this file doesn't exist and it lives at [`$XDG_RUNTIME_DIR/docker.sock` by default](https://docs.docker.com/engine/security/rootless/#daemon) instead. Update the volumes in the docker-compose.yml file to ensure communication with the docker daemon works as expected:
 
 ```diff
     volumes:
