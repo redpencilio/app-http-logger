@@ -90,6 +90,7 @@ services:
     image: semtech/mu-delta-notifier:0.3.1
     volumes:
       - ./config/delta:/config:ro
+    logging: *default-logging
 networks:
   logstash-network:
     name: "logstash-network" # Explicitly set the name to prevent scoping w/ the compose project name
