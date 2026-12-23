@@ -27,17 +27,29 @@ services:
     environment:
       LOGFILE_FORMAT_STRING: '/data/docker-log-%{+YYYY-MM-dd-HH}.json'
       LS_JAVA_OPTS: "-Xms512m -Xmx512m"
-  encrypt:
+  encrypt-http:
     image: redpencil/file-encryption-service:1.1.0
     volumes:
       - ./data/logs/http:/data/logs/http:rw
-      - ./data/logs/docker:/data/logs/docker:rw
-      - ./data/encrypted:/data/encrypted:rw
+      - ./data/encrypted/http:/data/encrypted:rw
       - ./keys:/keys:ro
     environment:
       ENCRYPT_RECIPIENT: 'info@redpencil.io' # change to your GPG key id
       ENCRYPT_AFTER_MINUTES: 60
-      ENCRYPT_GLOB: '/data/logs/http/http-log-*.json /data/logs/docker/docker-log-*.json'
+      ENCRYPT_GLOB: '/data/logs/http/http-log-*.json'
+      ENCRYPTED_DIR: '/data/encrypted'
+      #ENCRYPT_INTERVAL: 3600 # default value
+    logging: *default-logging
+  encrypt-docker:
+    image: redpencil/file-encryption-service:1.1.0
+    volumes:
+      - ./data/logs/docker:/data/logs/docker:rw
+      - ./data/encrypted/docker:/data/encrypted:rw
+      - ./keys:/keys:ro
+    environment:
+      ENCRYPT_RECIPIENT: 'info@redpencil.io' # change to your GPG key id
+      ENCRYPT_AFTER_MINUTES: 60
+      ENCRYPT_GLOB: '/data/logs/docker/docker-log-*.json'
       ENCRYPTED_DIR: '/data/encrypted'
       #ENCRYPT_INTERVAL: 3600 # default value
     logging: *default-logging
