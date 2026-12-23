@@ -48,7 +48,7 @@ Start the app-http-logger by running:
 docker compose up -d
 ```
 
-Plain text logs will be stored in `./data/logs`. Encrypted logs will be stored in the `./data/encrypted` directory. Compressed logs will be stored in `./data/compressed`.
+Plain text logs will be stored in `./data/logs/http`, `./data/logs/docker` and `./data/logs/stats`. Encrypted HTTP logs will be stored in `./data/encrypted/http` and encrypted Docker logs in `./data/encrypted/docker`. Compressed stats will be stored in `./data/compressed/stats`.
 
 ### Option 3: Logging traffic to (encrypted) files and directly visualizing it
 
@@ -59,7 +59,7 @@ Ensure the `.env` file contains the following contents:
 COMPOSE_FILE=docker-compose.yml:docker-compose.live.yml:docker-compose.visualize.yml:docker-compose.encrypt.yml
 ```
 
-Check that the `encrypt` service is configured as specified in [Logging traffic to (encrypted) files](#option-2-logging-traffic-to-encrypted-files).
+Check that the `encrypt-http` and `encrypt-docker` services are configured as specified in [Logging traffic to (encrypted) files](#option-2-logging-traffic-to-encrypted-files).
 
 Start the app-http-logger by running:
 ``` sh
@@ -83,7 +83,7 @@ docker compose up -d
 
 Put the private GPG key `gpg.key` in `./keys`. This key will be used for decryption.
 
-Put the encrypted logs files in `./data/encrypted/`
+Put the encrypted HTTP log files in `./data/encrypted/http/` and the encrypted Docker log files in `./data/encrypted/docker/`.
 
 Execute the following mu-script to import the encrypted logs files with the correct recipient (key id) for the GPG key:
 ``` sh
@@ -132,12 +132,16 @@ mu script kibana dashboard-import
 * `QUERY_INTERVAL` Interval (in ms) by which the service should fetch new stats.
 
 ### docker-compose.encrypt.yml
-#### logstash
+#### http-logstash, docker-logstash and stats-logstash
 * `LOGFILE_FORMAT_STRING` determines the name of the generated log files. `%{+YYYY-MM-dd}` is a time format string.
 
-#### encrypt
+#### encrypt-http and encrypt-docker
 * `ENCRYPT_RECIPIENT` is the e-mail address of the encryption key.
 * Additional configuration is documented in the [README of the service](https://github.com/redpencilio/file-encryption-service)
+
+#### stats-compress
+* `COMPRESSION_GLOB` determines which stats files are compressed.
+* Additional configuration is documented in the [README of the service](https://github.com/redpencilio/file-compression-service)
 
 ## Troubleshooting
 ### Elasticsearch and/or Virtuoso fail to start
@@ -168,7 +172,7 @@ The stack can be started in different modes depending on the `docker-compose.*.y
 
 The following docker-compose files are available.
 * `docker-compose.yml`: provides common base functionality: services to capture HTTP traffic, docker logs and docker stats for every container; logstash services to handle captured logs; database infrastructure.
-* `docker-compose.encrypt.yml`: provides a Logstash pipeline that writes HTTP logs, docker logs and stats to a file, and an encryption/compression service that will periodically encrypt/compress the written logs.
+* `docker-compose.encrypt.yml`: provides Logstash pipelines that write HTTP logs, docker logs and stats to files, encryption services that periodically encrypt HTTP and Docker logs, and a compression service for stats.
 * `docker-compose.live.yml`: provides a Logstash pipeline that pushes HTTP logs, docker logs and stats directly to Elasticsearch for indexing and visualization.
 * `docker-compose.to-remote.yml`: provides a Logstash pipeline that pushes HTTP logs and stats to a remote visualization stack.
 * `docker-compose.from-remote.yml`: provides a Logstash pipeline that ingests HTTP logs and stats originating from a remote stack.
