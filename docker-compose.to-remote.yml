@@ -1,7 +1,13 @@
 services:
-  logstash:
+  http-logstash:
     volumes:
       - ./config/logstash-http/output-to-remote.conf:/pipeline/output-to-remote.conf:ro
+    environment:
+      REMOTE_HOST: "http://logs.example.com"
+      REMOTE_SECRET_KEY: "my-secret-key-change-me"
+  docker-logstash:
+    volumes:
+      - ./config/logstash-docker/output-to-remote.conf:/pipeline/output-to-remote.conf:ro
     environment:
       REMOTE_HOST: "http://logs.example.com"
       REMOTE_SECRET_KEY: "my-secret-key-change-me"

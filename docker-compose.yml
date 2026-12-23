@@ -35,23 +35,45 @@ services:
     depends_on: # Ensures this service is stopped before the db stops, because we need the db to clean up.
       - database
     logging: *default-logging
+  docker-filebeat:
+    image: docker.elastic.co/beats/filebeat-oss:9.5.4
+    user: "root"
+    userns_mode: "host"
+    volumes:
+      - ./config/filebeat-docker/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/containers:/logs:ro
+    command:
+      - -e  # log to stderr/console instead of a log file
+      - --strict.perms=false
+    depends_on:
+      - docker-logstash
+    logging: *default-logging
   stats:
     image: redpencil/docker-stats-service:0.0.3
     privileged: true
     userns_mode: "host"
     links:
       - stats-logstash:logstash
-      - database:database
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     logging: *default-logging
-  logstash:
+  http-logstash:
     image: redpencil/http-logger-logstash:1.1.1
     volumes:
       - ./config/logstash-http/input-from-beats.conf:/pipeline/input.conf:ro
+    environment:
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
     networks:
-      - default
-      - logstash-network
+      default:
+      logstash-network:
+        aliases:
+          - logstash  # launched packetbeat monitor containers connect to logstash:5044 on logstash-network
+    logging: *default-logging
+  docker-logstash:
+    image: redpencil/http-logger-logstash:1.1.1
+    volumes:
+      - ./config/logstash-docker/input-from-beats.conf:/pipeline/input.conf:ro
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
     logging: *default-logging
