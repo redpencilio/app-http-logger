@@ -59,9 +59,6 @@ services:
     image: redpencil/http-logger-logstash:1.1.1
     volumes:
       - ./config/logstash-stats/input-from-http.conf:/pipeline/input.conf:ro"
-    networks:
-      - default
-      - logstash-network
     logging: *default-logging
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
