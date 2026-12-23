@@ -64,29 +64,31 @@ services:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
       - ./config/logstash-http/input-from-beats.conf:/pipeline/input.conf:ro
+    environment:
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
     networks:
       default:
       logstash-network:
         aliases:
           - logstash  # launched packetbeat monitor containers connect to logstash:5044 on logstash-network
     logging: *default-logging
-    environment:
-      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
   docker-logstash:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
       - ./config/logstash-docker/input-from-beats.conf:/pipeline/input.conf:ro
+    environment:
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
     logging: *default-logging
   stats-logstash:
     image: redpencil/http-logger-logstash:1.1.0
     volumes:
       - ./config/logstash-stats/input-from-http.conf:/pipeline/input.conf:ro"
+    environment:
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
     networks:
       - default
       - logstash-network
     logging: *default-logging
-    environment:
-      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
   triplestore:
     image: redpencil/virtuoso:1.4.0
     environment:

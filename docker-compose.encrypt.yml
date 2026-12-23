@@ -12,21 +12,21 @@ services:
       - ./data/logs/http:/data:rw
     environment:
       LOGFILE_FORMAT_STRING: '/data/http-log-%{+YYYY-MM-dd-HH}.json'
-      LS_JAVA_OPTS: "-Xms512m -Xmx512m"
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics -Xms512m -Xmx512m"
   docker-logstash:
     volumes:
       - ./config/logstash-docker/output-to-file.conf:/pipeline/output-to-file.conf:ro
       - ./data/logs/docker:/data:rw
     environment:
       LOGFILE_FORMAT_STRING: '/data/docker-log-%{+YYYY-MM-dd-HH}.json'
-      LS_JAVA_OPTS: "-Xms512m -Xmx512m"
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics -Xms512m -Xmx512m"
   stats-logstash:
     volumes:
       - ./config/logstash-stats/output-to-file.conf:/pipeline/output-to-file.conf:ro
       - ./data/logs/stats:/data:rw
     environment:
       LOGFILE_FORMAT_STRING: '/data/stats-%{+YYYY-MM-dd-HH}.json'
-      LS_JAVA_OPTS: "-Xms512m -Xmx512m"
+      LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics -Xms512m -Xmx512m"
   encrypt-http:
     image: redpencil/file-encryption-service:1.1.0
     volumes:
