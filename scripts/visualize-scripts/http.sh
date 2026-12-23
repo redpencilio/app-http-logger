@@ -8,7 +8,7 @@ echo "auto-expand-secmem 0x30000" > /root/.gnupg/gpg-agent.conf
 RECIPIENT=$1
 PASSPHRASE=$4
 
-if ["$PASSPHRASE" -eq ""]
+if [ -z "$PASSPHRASE" ]
 then
    echo ""
    echo -n "Enter key passphrase: "
