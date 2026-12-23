@@ -52,16 +52,16 @@ services:
     networks:
       - default
       - logstash-network
-    logging: *default-logging
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
+    logging: *default-logging
   stats-logstash:
     image: redpencil/http-logger-logstash:1.1.1
     volumes:
       - ./config/logstash-stats/input-from-http.conf:/pipeline/input.conf:ro
-    logging: *default-logging
     environment:
       LS_JAVA_OPTS: "-XX:-UseBASE64Intrinsics"
+    logging: *default-logging
   triplestore:
     image: redpencil/virtuoso:1.4.0
     environment:
