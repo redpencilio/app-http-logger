@@ -126,7 +126,7 @@ def generate_bulk_index_command(es_index_name, lines):
 def ingest_path(gpg_passphrase, es_host, es_index_name, es_batch_size):
     def do_ingest_path(idx, file_path):
         if os.path.isfile(file_path):
-            if os.path.splitext(file_path) != ".json":
+            if not file_path.endswith(".json"):
                 print("{}: Extracting and ingesting '{}'".format(idx, file_path))
                 ingest_path = preprocess_file(file_path, UNENCRYPTED_LOGS_FOLDER, gpg_passphrase)
                 should_remove_ingested_file = True
