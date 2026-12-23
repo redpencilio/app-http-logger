@@ -3,7 +3,7 @@
 (in-package :delta-messenger)
 
 ;; (push (make-instance 'delta-logging-handler) *delta-handlers*)
-(add-delta-messenger "http://delta/")
+(add-delta-messenger "http://delta-notifier/")
 
 ;;;;;;;;;;;;;;;;;
 ;;; configuration
