@@ -80,9 +80,9 @@ services:
     volumes:
       - ./config/filebeat-docker/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/lib/docker/containers:/logs:ro
     command:
-      - -e
+      - -e  # log to stderr/console instead of a log file
       - --strict.perms=false
     depends_on:
       - docker-logstash

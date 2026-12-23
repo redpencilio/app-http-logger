@@ -12,7 +12,7 @@ filebeat.autodiscover:
               parsers:
                 - container: ~
               paths:
-                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+                - /logs/${data.docker.container.id}/*.log
 
 processors:
   - add_docker_metadata: ~
