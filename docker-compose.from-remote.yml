@@ -14,6 +14,14 @@ services:
       - ./config/logstash-http/input-from-remote.conf:/pipeline/input.conf:ro
       - ./config/logstash-http/output-to-es.conf:/pipeline/output.conf:ro
     logging: *default-logging
+  docker-logstash:
+    image: redpencil/http-logger-logstash:1.1.1
+    environment:
+      SECRET_KEY: "my-secret-key"
+    volumes:
+      - ./config/logstash-docker/input-from-remote.conf:/pipeline/input.conf:ro
+      - ./config/logstash-docker/output-to-es.conf:/pipeline/output.conf:ro
+    logging: *default-logging
   stats-logstash:
     image: redpencil/http-logger-logstash:1.1.1
     environment:

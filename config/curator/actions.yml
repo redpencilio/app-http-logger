@@ -3,13 +3,13 @@ actions:
     action: delete_indices
     description: >-
       Delete indices older than ${LOG_RETENTION_DAYS} days based on index name,
-      for http-log- or stats- prefixed indices.
+      for http-log-, docker-log- or stats- prefixed indices.
     options:
       ignore_empty_list: True
     filters:
     - filtertype: pattern
       kind: regex
-      value: '^(http-log-|stats-).*$'
+      value: '^(http-log-|docker-log-|stats-).*$'
     - filtertype: age
       source: name
       direction: older
