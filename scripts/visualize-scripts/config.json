@@ -19,15 +19,15 @@
     },
     {
       "documentation": {
-        "command": "http-decrypted",
-        "description": "Import already decrypted HTTP logs into Elasticsearch. Expects decrypted files in the './data/decrypted' directory.",
-        "arguments": ["recipient", "threads:1", "batch-size:1000"]
+        "command": "decrypted",
+        "description": "Import already decrypted HTTP and Docker logs into Elasticsearch. Expects decrypted HTTP logs in the './data/decrypted/http' directory and decrypted Docker logs in the './data/decrypted/docker' directory.",
+        "arguments": ["threads:1", "batch-size:1000"]
       },
       "environment": {
         "image": "redpencil/app-http-logger-visualize-scripts:1.1.0",
         "interactive": true,
         "join_networks": true,
-        "script": "decrypted-http.sh"
+        "script": "decrypted.sh"
       },
       "mounts": {
         "app": "/project/"
